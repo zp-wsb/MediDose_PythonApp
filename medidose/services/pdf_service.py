@@ -9,27 +9,58 @@ from reportlab.lib.units import cm
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, PageBreak
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
+# --- Workaround dla błędu 'usedforsecurity' / openssl_md5 --------------------
+import hashlib
+from reportlab.pdfbase import pdfdoc
+
+def _md5_compat(*args, **kwargs):
+    """
+    Wrapper na hashlib.md5, który ignoruje keyword 'usedforsecurity'.
+    Dzięki temu ReportLab działa również na starszych/Pythonach bez tego
+    argumentu.
+    """
+    kwargs.pop("usedforsecurity", None)
+    return hashlib.md5(*args, **kwargs)
+
+# Jeżeli aktualna implementacja md5 NIE obsługuje usedforsecurity,
+# to podmieniam md5 używane przez ReportLab na nasz wrapper.
+try:
+    hashlib.md5(b"test", usedforsecurity=False)
+except TypeError:
+    pdfdoc.md5 = _md5_compat
+# --- koniec workaroundu ------------------------------------------------------
+
 from datetime import datetime
 from typing import List, Optional
 
-from ..config import APP_NAME, APP_VERSION, MEDICAL_DISCLAIMER
+from ..config import APP_NAME, APP_VERSION, MEDICAL_DISCLAIMER, ASSETS_DIR
 
 
 class PDFService:
     """Service for generating PDF reports"""
 
     def __init__(self):
-        """Initialize PDF service with fonts"""
-        # Try to register DejaVuSans for Polish characters
+        """Initialize PDF service with fonts (with Polish characters support)"""
+        # Szukam fontów w katalogu assets/fonts
         try:
-            pdfmetrics.registerFont(TTFont('DejaVuSans', '/usr/share/fonts/dejavu/DejaVuSans.ttf'))
-            pdfmetrics.registerFont(TTFont('DejaVuSans-Bold', '/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf'))
-            self.font_name = 'DejaVuSans'
-            self.font_bold = 'DejaVuSans-Bold'
-        except:
-            # Fallback to Helvetica if DejaVuSans not available
-            self.font_name = 'Helvetica'
-            self.font_bold = 'Helvetica-Bold'
+            fonts_dir = ASSETS_DIR / "fonts"
+            regular_path = fonts_dir / "DejaVuSans.ttf"
+            bold_path = fonts_dir / "DejaVuSans-Bold.ttf"
+
+            if regular_path.exists() and bold_path.exists():
+                pdfmetrics.registerFont(TTFont("DejaVuSans", str(regular_path)))
+                pdfmetrics.registerFont(TTFont("DejaVuSans-Bold", str(bold_path)))
+                self.font_name = "DejaVuSans"
+                self.font_bold = "DejaVuSans-Bold"
+            else:
+                # Jeśli fontów nie ma – łagodny fallback
+                self.font_name = "Helvetica"
+                self.font_bold = "Helvetica-Bold"
+        except Exception:
+            # Gdyby coś mimo wszystko poszło nie tak, też wracam do Helvetica
+            self.font_name = "Helvetica"
+            self.font_bold = "Helvetica-Bold"
+
 
     def generate_dose_history_report(
         self,

@@ -1,47 +1,66 @@
-# 💊 MediDose - Kalkulator Dawek Leków Pediatrycznych
+# 💊 MediDose – Kalkulator Dawek Leków Pediatrycznych
 
-**Wersja:** 1.0.0 MVP
-**Autor:** zp-wsb
-**Platforma:** Linux (Fedora) / Windows
-**Stack:** Python 3.10+, ttkbootstrap, SQLite
+**Wersja:** 2.2.7  
+**Autor:** zp-wsb  
+**Platforma:** Linux (Fedora) / Windows  
+**Stack:** Python 3.10+, Tkinter + ttkbootstrap, SQLite, ReportLab, OpenAI API
 
 ---
 
 ## 📋 Opis projektu
 
-MediDose to desktopowa aplikacja pomocnicza dla rodziców i opiekunów, umożliwiająca obliczanie dawek leków pediatrycznych na podstawie wagi i wieku dziecka.
+MediDose to desktopowa aplikacja pomocnicza dla rodziców i opiekunów, umożliwiająca:
 
-⚠️ **WAŻNE:** Aplikacja służy wyłącznie celom informacyjnym i edukacyjnym. Nie zastępuje porady lekarskiej!
+- obliczanie dawek leków pediatrycznych na podstawie **wagi** i **wieku** dziecka,
+- prowadzenie **historii podawania leków**, z możliwością filtrowania,
+- generowanie **raportów PDF** z historią dawkowania (z disclaimerem medycznym),
+- przeglądanie informacji o lekach w zakładce **Wiki leków**,
+- zadawanie ogólnych pytań edukacyjnych w zakładce **Asystent AI**.
+
+⚠️ **WAŻNE:** Aplikacja służy wyłącznie celom **informacyjnym i edukacyjnym**.  
+Nie zastępuje porady lekarskiej, diagnostyki ani leczenia.
 
 ---
 
-## ✨ Funkcje (MVP)
+## ✨ Funkcje
 
-### ✅ Zaimplementowane:
-- [x] **Baza 20 leków** pediatrycznych z pełnymi parametrami dawkowania
-- [x] **Kalkulator dawek** z dynamicznymi wzorami (eval z bezpiecznym scope)
-- [x] **Profile dzieci** - zarządzanie danymi (imię, waga, wiek, płeć)
-- [x] **System ostrzeżeń** - automatyczna walidacja dawek
+### ✅ Zaimplementowane
+
+- [x] **Baza leków pediatrycznych** z pełnymi parametrami dawkowania (≥ 20 pozycji)
+- [x] **Kalkulator dawek** z dynamicznymi wzorami (bezpieczny eval z ograniczonym scope)
+- [x] **Profile dzieci** – zarządzanie danymi (imię, data urodzenia, waga, wzrost, płeć)
+- [x] **System ostrzeżeń** – automatyczna walidacja dawek i warunków brzegowych
 - [x] **Disclaimer medyczny** przy starcie aplikacji
-- [x] **GUI ttkbootstrap** - przyjazny, kolorowy interfejs
-- [x] **Baza SQLite** - lokalne przechowywanie danych
+- [x] **Historia dawkowania** – zapis każdej dawki do bazy, filtry po dacie i dziecku
+- [x] **Raporty z historią dawkowania** – eksport do **PDF** z użyciem ReportLab
+- [x] **Obsługa polskich znaków w PDF** (font **DejaVuSans** z `assets/fonts`)
+- [x] **Wiki leków** (zakładka z opisami i parametrami leków)
+- [x] **Asystent GPT/AI** (pytania edukacyjne, integracja z OpenAI API)
+- [x] **Panel ustawień** – konfiguracja klucza API, ustawienia aplikacji, informacje o wersji
+- [x] **Panel admina** – edycja parametrów leków przez GUI (po haśle)
+- [x] **GUI Tkinter + ttkbootstrap** – przyjazny, „bootstrapowy” interfejs
+- [x] **Baza SQLite** – lokalne przechowywanie danych w jednym pliku
 
-### 🚧 Do zaimplementowania (rozbudowa):
-- [ ] Wiki leków (zakładka z pełnymi opisami)
-- [ ] Asystent GPT (pytania o interakcje leków)
-- [ ] Raporty z historią dawkowania
-- [ ] Eksport raportów do PDF
-- [ ] Panel ustawień + panel admina
-- [ ] Integracja z pogodą (opcjonalnie)
-- [ ] Kompilacja do .exe (PyInstaller)
+### 🚧 Do zaimplementowania (rozbudowa)
+
+- [ ] Kompilacja do pliku `.exe` (PyInstaller)
+- [ ] Mechanizm backup/restore bazy danych
+- [ ] Dodatkowe języki interfejsu (EN, DE)
+- [ ] Tryb ciemny (dark mode)
+- [ ] Bardziej rozbudowane testy automatyczne
 
 ---
 
 ## 📦 Instalacja
 
-### Wymagania systemowe:
+### Wymagania systemowe
 
-#### **Linux (Fedora):**
+- Python 3.10+
+- Zainstalowany moduł `tkinter`
+- Git (do sklonowania repozytorium)
+
+#### **Linux (Fedora / inne)**
+
 ```bash
 # 1. Zainstaluj Python 3.10+ i tkinter
 sudo dnf install python3 python3-pip python3-tkinter
@@ -65,7 +84,8 @@ python -m medidose.database.seed_data
 python -m medidose.main
 ```
 
-#### **Windows:**
+#### **Windows**
+
 ```cmd
 REM 1. Zainstaluj Python 3.10+ z python.org (z opcją "Add to PATH")
 
@@ -91,26 +111,31 @@ python -m medidose.main
 
 ## 🗂️ Struktura projektu
 
-```
+```text
 MediDose_PythonApp/
 ├── medidose/
 │   ├── main.py                 # Entry point
-│   ├── config.py               # Konfiguracja (API keys, ścieżki)
+│   ├── config.py               # Konfiguracja (ścieżki, tekst disclaimera itd.)
 │   ├── database/
 │   │   ├── db_manager.py       # Manager SQLite
 │   │   ├── models.py           # Modele danych (dataclasses)
-│   │   └── seed_data.py        # Seed 20 leków
+│   │   └── seed_data.py        # Seed (leki, ustawienia domyślne)
 │   ├── calculator/
-│   │   └── dose_engine.py      # Silnik kalkulacji dawek
+│   │   └── dose_engine.py      # Silnik kalkulacji dawek i ostrzeżeń
 │   ├── gui/
-│   │   ├── app.py              # Główne okno GUI (MVP)
-│   │   ├── frames/             # Zakładki (do rozbudowy)
-│   │   └── dialogs/            # Dialogi (ChildProfileDialog)
-│   ├── services/               # (do zrobienia: GPT, PDF, Weather)
-│   └── utils/                  # Utilities
+│   │   ├── app.py              # Główne okno GUI
+│   │   ├── frames/             # Zakładki (Kalkulator, Wiki, Raporty, Asystent, Ustawienia)
+│   │   └── dialogs/            # Dialogi (ChildProfileDialog, edycja leku itp.)
+│   ├── services/
+│   │   ├── pdf_service.py      # Generowanie raportów PDF (DejaVuSans, disclaimer)
+│   │   └── gpt_service.py      # Integracja z OpenAI API (asystent AI)
+│   └── utils/                  # Utilities (walidacja, helpery)
 ├── data/
 │   └── medidose.db             # Baza SQLite
-├── assets/                     # Ikony, fonty
+├── assets/
+│   └── fonts/                  # Czcionki dla PDF (DejaVuSans)
+│       ├── DejaVuSans.ttf
+│       └── DejaVuSans-Bold.ttf
 ├── requirements.txt
 ├── .env.example                # Przykładowa konfiguracja
 └── README.md
@@ -168,16 +193,17 @@ dose_formula = "0 if age < 2 else (2.5 if age < 6 else 10)"
 
 ## 🛠️ Konfiguracja
 
-### Plik `.env` (opcjonalny):
+### Plik `.env` (opcjonalny)
 
 ```env
-# OpenAI API (dla asystenta GPT - do zrobienia)
+# OpenAI API (dla asystenta GPT/AI)
 OPENAI_API_KEY=sk-your-api-key-here
 
-# Weather API (opcjonalnie)
-WEATHER_API_KEY=your-weather-api-key
-WEATHER_LOCATION=Warsaw,PL
+# (opcjonalnie) inny model, jeśli będzie obsługiwany
+# OPENAI_MODEL=gpt-4.1-mini
 ```
+
+Jeśli klucz nie zostanie ustawiony, zakładka **Asystent** wyświetli odpowiedni komunikat i nie będzie próbowała łączyć się z API.
 
 ---
 
@@ -186,27 +212,58 @@ WEATHER_LOCATION=Warsaw,PL
 ### 1. Pierwsze uruchomienie
 
 Po uruchomieniu aplikacji:
-1. **Disclaimer medyczny** - przeczytaj i zaakceptuj (OK) lub odrzuć (Nie zgadzam się)
-2. **Utwórz profil dziecka** - wprowadź:
+
+1. Pojawi się **disclaimer medyczny** – przeczytaj i zaakceptuj (OK) lub zamknij aplikację.
+2. Utwórz **profil dziecka** – wprowadź:
    - Imię
    - Datę urodzenia (rok, miesiąc, dzień)
    - Wagę (kg)
+   - Wzrost (cm)
    - Płeć (opcjonalnie)
 
 ### 2. Obliczanie dawki
 
-1. Wybierz lek z listy rozwijanej (20 leków z ikonami)
-2. Dawka zostanie obliczona automatycznie na podstawie profilu dziecka
-3. Sprawdź **ostrzeżenia** (jeśli są) - np.:
+1. W zakładce **Kalkulator** wybierz profil dziecka z listy.
+2. Wybierz lek z listy rozwijanej (20 leków z ikonami).
+3. Kliknij **Oblicz dawkę** – dawka zostanie obliczona automatycznie na podstawie profilu dziecka i parametrów leku.
+4. Sprawdź **ostrzeżenia** (jeśli są), np.:
    - Przekroczenie maksymalnej dawki dobowej
    - Uwagi dla małych dzieci (<2 lata)
    - Specyficzne dla kategorii (antybiotyki, kortykosteroidy)
+5. Kliknij **Zapisz do historii**, aby zapisać dawkę w bazie.
 
-### 3. Zarządzanie profilami
+### 3. Historia dawkowania i raporty PDF
 
-- **Nowy profil** - dodaj kolejne dziecko
-- **Edytuj** - zmień dane (np. zaktualizuj wagę)
-- Przełączaj się między profilami w rozwijanej liście
+- Przejdź do zakładki **Raporty**:
+  - ustaw **zakres dat** oraz filtr dziecka,
+  - wyświetl historię zapisanych dawek,
+  - zobacz podsumowanie (łączna liczba dawek, najczęściej podawany lek).
+- Kliknij **Eksportuj do PDF**, aby wygenerować raport:
+  - raport zawiera dane pacjenta, tabelę dawek oraz disclaimer bezpieczeństwa,
+  - PDF wykorzystuje czcionki DejaVuSans (pełne wsparcie polskich znaków).
+
+### 4. Wiki leków
+
+- W zakładce **Wiki Leków**:
+  - przeglądasz listę leków z bazy,
+  - możesz filtrować po nazwie,
+  - dla wybranego leku zobaczysz parametry dawkowania i opis tekstowy.
+
+### 5. Asystent AI
+
+- W zakładce **Asystent** możesz zadawać pytania edukacyjne, np.:
+  - „Jaka jest różnica między paracetamolem a ibuprofenem u dzieci?”
+  - „Na co uważać przy podawaniu antybiotyków?”
+- Asystent:
+  - działa tylko, gdy skonfigurujesz **OPENAI_API_KEY**,
+  - nie ma automatycznego dostępu do danych dziecka – to Ty decydujesz, co wpisujesz,
+  - przypomina o konieczności konsultacji z lekarzem w razie wątpliwości.
+
+### 6. Zarządzanie profilami
+
+- **Nowy profil** – dodanie kolejnego dziecka.
+- **Edytuj** – zmiana danych (np. aktualizacja wagi).
+- Przełączanie między profilami w rozwijanej liście w nagłówku aplikacji.
 
 ---
 
@@ -214,9 +271,9 @@ Po uruchomieniu aplikacji:
 
 ### Aplikacja automatycznie ostrzega o:
 
-✅ Przekroczeniu maksymalnej dawki dobowej
-✅ Bardzo młodym wieku (<2 lata - konsultacja obowiązkowa)
-✅ Niskiej wadze (<5kg) lub wysokiej (>100kg)
+✅ Przekroczeniu maksymalnej dawki dobowej  
+✅ Bardzo młodym wieku (<2 lata – konsultacja obowiązkowa)  
+✅ Niskiej wadze (<5 kg) lub bardzo wysokiej (>100 kg)  
 ✅ Specyficznych dla leku przeciwwskazaniach
 
 ### Przykładowe ostrzeżenia:
@@ -262,7 +319,8 @@ print(f'Częstotliwość: {result.frequency}')
 ```
 
 **Oczekiwany wynik:**
-```
+
+```text
 Dawka: 225.0 mg
 Max dobowa: 900.0 mg
 Częstotliwość: co 4-6h, max 4x/dobę
@@ -270,23 +328,21 @@ Częstotliwość: co 4-6h, max 4x/dobę
 
 ---
 
-## 📝 TODO - Rozbudowa aplikacji
+## 📝 TODO – Rozbudowa aplikacji
 
-### Priorytety:
+### Priorytety
 
-1. **Wiki leków** (zakładka z pełnymi opisami, przeciwwskazaniami, działaniami niepożądanymi)
-2. **Historia dawkowania** + eksport PDF
-3. **Asystent GPT** - pytania o interakcje leków
-4. **Panel admina** - edycja parametrów leków przez GUI
-5. **Kompilacja do .exe** - PyInstaller dla Windows
+1. **Kompilacja do .exe** – wygodna dystrybucja dla Windows (PyInstaller)
+2. **Backup/restore bazy danych** – eksport/import pliku SQLite
+3. **Tryb dark mode** w GUI
+4. **Dodatkowe języki interfejsu** (min. EN/DE)
 
-### Nice-to-have:
+### Nice-to-have
 
-- Integracja z pogodą (sezonowość infekcji)
-- Wieloprofilowość (wiele rodziców)
-- Dark mode
-- Backup/restore bazy danych
-- Tłumaczenia (EN, DE)
+- Integracja z pogodą (np. sezonowość infekcji – osobna zakładka)  
+- Wieloprofilowość rodziców (np. kilku użytkowników na jednym komputerze)  
+- Automatyczne testy jednostkowe i integracyjne  
+- Zaawansowane filtrowanie historii i raporty statystyczne  
 
 ---
 
@@ -295,24 +351,33 @@ Częstotliwość: co 4-6h, max 4x/dobę
 ### Problem: `ModuleNotFoundError: No module named 'tkinter'`
 
 **Rozwiązanie (Fedora/RHEL):**
+
 ```bash
 sudo dnf install python3-tkinter
 ```
 
 **Rozwiązanie (Ubuntu/Debian):**
+
 ```bash
 sudo apt-get install python3-tk
 ```
 
-**Rozwiązanie (Windows):**
-Zainstaluj Python ponownie z oficjalnej strony z opcją "tcl/tk and IDLE"
+**Rozwiązanie (Windows):**  
+Zainstaluj Python ponownie z oficjalnej strony z opcją „tcl/tk and IDLE”.
+
+---
 
 ### Problem: Encoding errors (UTF-8)
 
-Wszystkie pliki Python mają header `# -*- coding: utf-8 -*-`
-Jeśli występują błędy, sprawdź czy edytor zapisuje UTF-8 (bez BOM).
+Wszystkie pliki Python są zapisane w UTF-8.  
+Jeśli edytor zgłasza błędy:
 
-### Problem: Baza danych pusta
+- upewnij się, że pliki są zapisywane jako **UTF-8 (bez BOM)**,
+- unikaj mieszania różnych kodowań w jednym projekcie.
+
+---
+
+### Problem: „Baza danych pusta”
 
 ```bash
 # Zaseeduj ponownie
@@ -321,19 +386,42 @@ python -m medidose.database.seed_data
 
 ---
 
+### Problem: błąd przy generowaniu PDF  
+`'usedforsecurity' is an invalid keyword argument for openssl_md5()`
+
+To znany problem kompatybilności niektórych wersji OpenSSL/ReportLab na Windows.  
+W `pdf_service.py` zastosowano obejście polegające na użyciu kompatybilnej wersji funkcji MD5.  
+Jeśli mimo to błąd występuje, upewnij się, że korzystasz z aktualnego kodu z repozytorium.
+
+---
+
+### Problem: „krzaczki” zamiast polskich znaków w PDF
+
+Upewnij się, że w katalogu `assets/fonts` znajdują się pliki:
+
+- `DejaVuSans.ttf`
+- `DejaVuSans-Bold.ttf`
+
+Jeśli brakuje plików, skopiuj je ponownie lub pobierz z oficjalnego pakietu fontów DejaVu.
+
+---
+
 ## 📄 Licencja
 
-MIT License - free to use for educational purposes.
+MIT License – free to use for educational purposes.
 
-**DISCLAIMER:**
-Aplikacja MediDose służy wyłącznie celom informacyjnym i edukacyjnym. Obliczone dawki są orientacyjne i mogą wymagać konsultacji z lekarzem. Aplikacja NIE zastępuje porady lekarskiej, diagnostyki ani leczenia. Autor nie ponosi odpowiedzialności za skutki użycia aplikacji.
+**DISCLAIMER:**  
+Aplikacja MediDose służy wyłącznie celom informacyjnym i edukacyjnym.  
+Obliczone dawki są orientacyjne i mogą wymagać konsultacji z lekarzem.  
+Aplikacja NIE zastępuje porady lekarskiej, diagnostyki ani leczenia.  
+Autor nie ponosi odpowiedzialności za skutki użycia aplikacji.
 
 ---
 
 ## 🤝 Kontakt
 
-Projekt inżynierski - MediDose
-GitHub: https://github.com/zp-wsb/MediDose_PythonApp
+Projekt inżynierski – MediDose  
+GitHub: https://github.com/zp-wsb/MediDose_PythonApp  
 Autor: zp-wsb
 
 ---
@@ -342,13 +430,13 @@ Autor: zp-wsb
 
 Aplikacja może być rozbudowana i wykorzystana jako projekt inżynierski z następującymi rozdziałami:
 
-1. **Wstęp** - kontekst osobisty, problem praktyczny
-2. **Tło merytoryczne** - podstawy dawkowania leków u dzieci, DSS w medycynie
-3. **Analiza wymagań** - profile użytkownika, wymagania funkcjonalne/niefunkcjonalne
-4. **Projekt systemu** - architektura, model danych, algorytmy
-5. **Implementacja** - Python + ttkbootstrap, SQLite, OpenAI API
-6. **Testy i weryfikacja** - scenariusze testowe, walidacja wzorów
-7. **Podsumowanie** - wnioski, kierunki rozwoju
+1. **Wstęp** – kontekst osobisty, problem praktyczny  
+2. **Tło merytoryczne** – podstawy dawkowania leków u dzieci, DSS w medycynie  
+3. **Analiza wymagań** – profile użytkownika, wymagania funkcjonalne/niefunkcjonalne  
+4. **Projekt systemu** – architektura, model danych, algorytmy  
+5. **Implementacja** – Python + Tkinter/ttkbootstrap, SQLite, ReportLab, OpenAI API  
+6. **Testy i weryfikacja** – scenariusze testowe, walidacja wzorów  
+7. **Podsumowanie** – wnioski, kierunki rozwoju
 
 ---
 
